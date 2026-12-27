@@ -293,6 +293,7 @@ typedef enum {
     KRWDuoRemoteCallTarget24B91034,
     KRWDuoRemoteCallTarget24A446ProMax,
     KRWDuoRemoteCallTarget24A446H18Phone14,
+    KRWDuoRemoteCallTarget24A446H13Phone13_3,
     KRWDuoRemoteCallTarget24B156H18_3,
     KRWDuoRemoteCallTarget24B156H18Air,
 } KRWDuoRemoteCallTarget;
@@ -377,6 +378,12 @@ static inline KRWDuoRemoteCallTarget KRWDuoRemoteCallCurrentTarget(void)
         } else if (KRWDuoSystemValueEquals("hw.machine", "iPhone14,2") &&
                    KRWDuoSystemValueEquals("kern.osversion", "24A446")) {
             target = KRWDuoRemoteCallTarget24A446H18Phone14;
+        /* iPhone 12 / 12 Pro (iPhone13,2 / iPhone13,3) on 24A446. Both share
+         * the byte-identical A14 kernelcache (raw SHA-256 76e0da78...). */
+        } else if ((KRWDuoSystemValueEquals("hw.machine", "iPhone13,2") ||
+                    KRWDuoSystemValueEquals("hw.machine", "iPhone13,3")) &&
+                   KRWDuoSystemValueEquals("kern.osversion", "24A446")) {
+            target = KRWDuoRemoteCallTarget24A446H13Phone13_3;
         } else {
             target = KRWDuoRemoteCallTargetUnsupported;
         }
@@ -697,6 +704,122 @@ KRWDuoRemoteCallOffsetsForCurrentTarget(void)
             offsets.thread_mach_exc_type = 0x3b4;
             offsets.thread_mach_exc_code = 0x3b8;
             offsets.thread_mach_exc_subcode = 0x3c0;
+            if (TerminusResolvedAllproc) offsets.allproc = TerminusResolvedAllproc;
+            if (TerminusResolvedPidHashDescriptor) offsets.pid_hash_descriptor = TerminusResolvedPidHashDescriptor;
+            if (TerminusResolvedPlatformTaskPolicy) offsets.platform_task_policy = TerminusResolvedPlatformTaskPolicy;
+        });
+        if (TerminusResolvedProcTaskOffset) {
+            offsets.proc_task = TerminusResolvedProcTaskOffset;
+        }
+        if (TerminusResolvedThreadTROOffset) {
+            offsets.thread_t_tro = TerminusResolvedThreadTROOffset;
+        }
+        if (TerminusResolvedThreadROTaskOffset) {
+            offsets.thread_ro_task = TerminusResolvedThreadROTaskOffset;
+        }
+        return &offsets;
+    }
+
+    /* iPhone 12 / 12 Pro (iPhone13,2 / iPhone13,3 / D53pAP) on 24A446.
+     * Static A14/H13 derivation from kernelcache.release.iphone13, raw
+     * SHA-256 76e0da7892f11a1ff7265cf217306c1211434682a2f398f6bfd7a042d7611fd4.
+     * The A15 block is not a layout template for A14: rcfinder's untyped
+     * votes repeated several A15 offsets where the A14 instructions show a
+     * different location. Values below were either typed from
+     * current_thread(), decoded from the relevant kernel instruction, or
+     * derived from the A14 machine_thread_create/task_init code. Still a
+     * static candidate for Cyanide RemoteCall; the H13 K/R/W path itself
+     * is runtime-validated on iPhone13,2. */
+    if (target == KRWDuoRemoteCallTarget24A446H13Phone13_3) {
+        static dispatch_once_t once;
+        static KRWDuoRemoteCallOffsets offsets;
+        dispatch_once(&once, ^{
+            offsets = kKRWDuoRemoteCallOffsets24A94425;
+            offsets.allproc = UINT64_C(0xfffffff00ad34580);
+            offsets.pid_hash_descriptor = UINT64_C(0xfffffff00ad73288);
+            /* No verified platform task-policy bypass has been located for
+             * this exact kernel. As on the validated iPhone14,2 row, zero
+             * makes RemoteCall skip the optional policy bypass. */
+            offsets.platform_task_policy = 0;
+
+            offsets.proc_list_next = 0x0;
+            offsets.proc_ro = 0x18;
+            offsets.proc_ro_ucred = 0x30;
+            offsets.proc_pid = 0x60;
+            offsets.proc_name = 0x55c;
+            /* No direct p_task field at this offset; RCDeriveProcTaskOffset
+             * resolves proc_ro->pr_task at runtime. */
+            offsets.proc_task = 0;
+            offsets.proc_pid_hash_link = 0xa0;
+            offsets.proc_uthlist = 0x90;
+            offsets.proc_sigacts = 0x190;
+            offsets.proc_sigmask = 0x548;
+            offsets.proc_sigignore = 0x54c;
+            offsets.proc_sigcatch = 0x550;
+
+            offsets.task_threads = 0x50;
+            offsets.task_map = 0x28;
+            offsets.task_itk_space = 0x310;
+            /* thread_create tests task+0x5f4 as an exception-guard bitfield;
+             * task_init and the task-port path update the same word. */
+            offsets.task_exc_guard = 0x5f4;
+            offsets.task_map_access_flags = 0x6c8;
+            /* task_init writes -1 at task+0x624; shared_region code later
+             * stores the slide there and pairs it with task+0x628. */
+            offsets.task_shared_region_slide = 0x624;
+
+            offsets.vm_map_pmap = 0x58;
+            offsets.pmap_tte = 0x0;
+            offsets.pmap_ttep = 0x8;
+            offsets.pmap_min = 0x10;
+            offsets.pmap_max = 0x18;
+            offsets.pmap_pt_attr = 0x20;
+
+            /* New thread is linked into task+0x50 by stores to thread+0x3f8
+             * (next) and +0x400 (prev); 0x3f8 is the task_threads link. */
+            offsets.thread_task_threads = 0x3f8;
+            offsets.thread_t_tro = 0x408;
+            offsets.thread_options = 0xc8;
+            offsets.thread_machine_flags = 0x100;
+            /* PAC discriminator 0x3b2 authenticates thread+0x440. */
+            offsets.thread_control_port = 0x440;
+            offsets.thread_machine_user_state = 0x110;
+            offsets.thread_machine_kstackptr = 0x150;
+            offsets.thread_machine_cpu_data = 0x1b0;
+            /* machine_thread_create initializes the JOP key at thread+0x1d0;
+             * the preceding ROP key is at +0x1c8 (A15 is +8 for both). */
+            offsets.thread_rop_pid = 0x1c8;
+            offsets.thread_jop_pid = 0x1d0;
+            offsets.thread_mutex_lck_mtx_data = 0x430;
+            offsets.thread_ctid = 0x4e0;
+            /* The guard path stores w25/w24 at +0x3a8/+0x3ac and the two
+             * x-registers at +0x3b0/+0x3b8 (the A15 locations minus 8). */
+            offsets.thread_mach_exc_os_reason = 0x3a8;
+            offsets.thread_mach_exc_type = 0x3ac;
+            offsets.thread_mach_exc_code = 0x3b0;
+            offsets.thread_mach_exc_subcode = 0x3b8;
+            offsets.thread_ipc_active = 0x423;
+            offsets.thread_ast = 0x424;
+            /* 'threads' zone_init receives 0x788 on this kernel; the live
+             * thread/uthread delta is inferred as 0x788-0x200 = 0x588.
+             * These two fields are informational (probe/log) only. */
+            offsets.thread_size = 0x588;
+
+            offsets.cpu_active_thread = 0x30;
+            offsets.cpu_pending_ast = 0x4c;
+            offsets.uthread_siglist = 0xf4;
+            offsets.uthread_sigmask = 0xfc;
+            offsets.uthread_list = 0x118;
+            offsets.thread_zone_element_size = 0x788;
+            offsets.thread_ro_owner = 0x0;
+            offsets.thread_ro_task = 0x28;
+            offsets.thread_ro_exc_actions = 0x30;
+            offsets.arm_kernel_saved_state_sp = 0x60;
+            offsets.ipc_space_table = 0x48;
+            offsets.ipc_entry_object = 0x0;
+            offsets.ipc_entry_size = 0x18;
+            offsets.ipc_port_kobject = 0x50;
+
             if (TerminusResolvedAllproc) offsets.allproc = TerminusResolvedAllproc;
             if (TerminusResolvedPidHashDescriptor) offsets.pid_hash_descriptor = TerminusResolvedPidHashDescriptor;
             if (TerminusResolvedPlatformTaskPolicy) offsets.platform_task_policy = TerminusResolvedPlatformTaskPolicy;

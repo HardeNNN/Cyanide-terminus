@@ -12,7 +12,9 @@ concurrency:
 jobs:
   build:
     name: Build unsigned Cyanide.ipa
-    runs-on: macos-latest
+    # macos-latest / macos-26 arm64 share a capacity-constrained hosted pool.
+    # The Xcode 27 image is the supported arm64 label and selects Xcode 27.1.
+    runs-on: xcode-27
 
     steps:
       - name: Checkout
@@ -22,6 +24,12 @@ jobs:
         run: |
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Static profile and iOS 27 layout tests
+        run: |
+          python3 tests/terminus-profiles/test_profiles.py
+          python3 tests/terminus-profiles/test_iphone13_3_24a446.py
+          python3 tests/ios27-layouts/test_layouts.py
 
       - name: Build unsigned IPA
         run: |

@@ -136,6 +136,7 @@ static BOOL RCIsOldKernelVALayout(void) {
         target == KRWDuoRemoteCallTarget24A446H17Phone17_5 ||
         target == KRWDuoRemoteCallTarget24A446H17Phone17_1 ||
         target == KRWDuoRemoteCallTarget24A446H18Phone14 ||
+        target == KRWDuoRemoteCallTarget24A446H13Phone13_3 ||
         target == KRWDuoRemoteCallTarget24B156A13;
 }
 static uint64_t RCVAMask(void) {
@@ -835,11 +836,13 @@ static krw_log_block_t gRCProcFindLogger;
  * proc + proc_task form the rest of the RemoteCall code uses.
  */
 static void RCDeriveProcTaskOffset(uint64_t proc) {
-    /* iPhone14,2 (Terminus PR #22) also ships proc_task = 0. */
+    /* iPhone14,2 (Terminus PR #22) and the A14/H13 row ship proc_task = 0. */
     if ((KRWDuoRemoteCallCurrentTarget() !=
              KRWDuoRemoteCallTarget24A446H18Phone16 &&
          KRWDuoRemoteCallCurrentTarget() !=
-             KRWDuoRemoteCallTarget24A446H18Phone14) ||
+             KRWDuoRemoteCallTarget24A446H18Phone14 &&
+         KRWDuoRemoteCallCurrentTarget() !=
+             KRWDuoRemoteCallTarget24A446H13Phone13_3) ||
         TerminusResolvedProcTaskOffset != 0 || !RCIsKernelPointer(proc)) {
         return;
     }

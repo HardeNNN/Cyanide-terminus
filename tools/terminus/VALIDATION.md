@@ -7,7 +7,7 @@ The Terminus backend in Cyanide is gated by exact machine/build rows in
 | --- | --- | --- | --- |
 | iPhone 11 / 11 Pro / SE (2nd gen) | 27.2.1 | `24B156` | iPhone 11 Pro: Terminus KRW, kernel-header read, bulk session, and fast SpringBoard lookup validated. RemoteCall init is being ported to the Terminus H12 max/exact carriers; the latest build is awaiting a clean on-device run. `iPhone12,1` / `iPhone12,8` use the same A13 offsets and have allproc anchors, but have not been run in Cyanide. |
 | iPhone 17 Pro Max (`iPhone18,2`) | 27.0.1 | `24A446` | Candidate, not yet runtime-validated in Cyanide |
-| iPhone 12 (`iPhone13,2`) | 27.0.1 | `24A446` | H13 Terminus KRW profile and carriers ported; the Terminus H13 fork's RUN TESTS passed on this physical device. Cyanide admits it only with `-TerminusSelfTest YES`; RemoteCall/tweaks are not ported. |
+| iPhone 12 (`iPhone13,2`) / 12 Pro (`iPhone13,3`) | 27.0.1 | `24A446` | H13 KRW and carriers validated on a physical iPhone 12; exact combined-IPSW iPhone13,3 row derived. A14/H13 RemoteCall table statically ported and both rows admitted; RemoteCall/SpringBoard/tweaks are hardware-validation candidates. |
 
 ## Build
 
@@ -102,7 +102,7 @@ If the ANE model admission fails, the log will stop before any kernel write.
 The candidate should remain disabled in `terminus_backend.m` until the
 on-device read/write/proof and cleanup pass.
 
-## iPhone 12 (27.0.1, `24A446`) - kernel R/W self-test only
+## iPhone 12 / 12 Pro (27.0.1, `24A446`) - validated H13 KRW, candidate A14 RemoteCall
 
 The profile is `iphone13,2-24A446`. Its kernel addresses, H13 carriers
 (`read_h13_template` / `zero_h13_template`), HWX subtype 4 and kernel I/O
@@ -111,10 +111,9 @@ geometry were validated on a physical iPhone 12 with the Terminus H13 fork on
 PROBE PASS, capabilities `0xbff`. The derivation record is
 `device_profiles/iphone13,2-24a446.json`.
 
-Cyanide's A14 RemoteCall, process-viewer and tweak offsets are not ported, so
-`terminus_backend_target_supported()` admits this row only when
-`TerminusSelfTest` is enabled. Launch Cyanide with `-TerminusSelfTest YES`
-(without `-TerminusRemoteCallSelfTest`); the automatic diagnostic should log
+For the initial H13 bring-up `terminus_backend_target_supported()` admitted
+only `TerminusSelfTest`. The diagnostic was launched with
+`-TerminusSelfTest YES` (without `-TerminusRemoteCallSelfTest`) and logs
 `[TERMINUS] starting profile=iphone13,2-24A446`, complete `krw_init`, open the
 bulk read session, and report `self-test: ... magic=0x100000cfeedfacf PASS`.
 The `TerminusPidHashSelfTest` and `TerminusVMDump` launch flags still contain
@@ -130,8 +129,68 @@ passed: `profile=iphone13,2-24A446`, KASLR slide `0x34470000`, base
 H13 profile, both H13 carriers, the compiler-clone transport, KASLR download
 and the KRW diagnostic inside Cyanide. It does not validate Cyanide's normal
 process-viewer, RemoteCall or tweak paths: after the diagnostic returns they
-still report `KSAFE kernel proc not found` / `SpringBoard proc=0` because the
-A14 offsets, allproc anchor and A14 RemoteCall path are not ported.
+still reported `KSAFE kernel proc not found` / `SpringBoard proc=0` at that
+time because the A14 RemoteCall table had not yet been derived.
+
+### iPhone13,3 / A14 RemoteCall static port (candidate, not yet run on iPhone13,3)
+
+The exact `iPhone13,2,iPhone13,3_27.0.1_24A446_Restore.ipsw` was inspected via
+HTTP range requests. Its `BuildManifest.plist` has an `iPhone13,3` / `D53pAP`
+identity whose `KernelCache` path is `kernelcache.release.iphone13`; the
+member's SHA-384 equals the manifest `Digest`. Decoding the IM4P `krnl`
+payload (LZFSE `bvx2`) yields a 66,535,424-byte fileset whose SHA-256 is
+`76e0da7892f11a1ff7265cf217306c1211434682a2f398f6bfd7a042d7611fd4` — the same
+raw kernelcache as the runtime-validated `iPhone13,2` H13 KRW row. The
+evidence is recorded in `device_profiles/iphone13,3-24a446.json`.
+
+`OffsetFinder2` on that kernel derives `staticKernelBase=0xfffffff00700c000`,
+`imageSize=0x3eb4000`, `textExecBase=0xfffffff00a158000`, the host-statistics
+and bulk slots, `scratchBase=0xfffffff00ad79000`, H13 subtype 4, read planes
+237/238, write planes 93/94 and post-object link `0x2710`. The native
+`read_h13_template.hwx` / `zero_h13_template.hwx` hashes equal the H13
+carriers validated on iPhone13,2. `transport.m` already routes both
+`iPhone13,2` and `iPhone13,3` on `24A446` through the h13/h13g compiler-clone
+load path from Cyanide PR #18.
+
+`offsets_24a94425.h` now contains
+`KRWDuoRemoteCallTarget24A446H13Phone13_3`, selected for both H13 phones on
+`24A446`. The table was derived against the exact raw kernelcache; where the
+first `rcfinder` pass (ported from A15 `iPhone14,2`) repeated an untyped A15
+offset, the A14 instruction was checked directly:
+
+| Field | A14 value | Evidence |
+| --- | --- | --- |
+| `allproc` | `0xfffffff00ad34580` | 11 code xrefs; `proc_iterate` loads this head at `0xfffffff00a6c4500` and walks its link list |
+| `pid_hash_descriptor` | `0xfffffff00ad73288` | `proc_find` ADRP+LDR at `0xfffffff00a67f8c0`; p_pid mixer and `proc_pid_hash_link=0xa0` follow |
+| `platform_task_policy` | `0` | unresolved; optional policy bypass skipped as on the validated A15 row |
+| `proc_task` | `0` + runtime derivation | `proc_ro=0x18`; `RCDeriveProcTaskOffset` resolves `proc_ro->pr_task` |
+| `task_itk_space` | `0x310` | loads feed `ipc_space+0x48` table accesses at five code sites |
+| `task_exc_guard` | `0x5f4` | `thread_create` tests task+`0x5f4` with mask `0x9` before using task->map; also updated in task init/port paths |
+| `task_shared_region_slide` | `0x624` | `task_init` writes `-1` there; shared-region code stores the slide there and pairs it with task+`0x628` |
+| `thread_task_threads` | `0x3f8` | `thread_create` links thread+`0x3f8`/`+0x400` into task+`0x50`/`+0x58`; `+0x3f8` is next |
+| `thread_t_tro` | `0x408` | typed current-thread loads; `machine_switch_context` and `thread_create` agree |
+| `thread_control_port` | `0x440` | PAC discriminator `0x3b2` authenticates thread+`0x440`; stored by `thread_create` |
+| `thread_machine_user_state` / `cpu_data` | `0x110` / `0x1b0` | PAC state chain and `machine_switch_context` |
+| `thread_rop_pid` / `thread_jop_pid` | `0x1c8` / `0x1d0` | `machine_thread_create` writes the initialized JOP key at `+0x1d0`, eight bytes below the A15 location; ROP is `+0x1c8` |
+| `thread_mutex_lck_mtx_data` / `ctid` | `0x430` / `0x4e0` | typed current-thread sites; `thread_create` clears mutex and loads/stores ctid there |
+| `thread_mach_exc_*` | `0x3a8, 0x3ac, 0x3b0, 0x3b8` | guard path stores `w25,w24,x23,x22` at those offsets (A15 locations minus 8) |
+| `thread_ipc_active` / `ast` | `0x423` / `0x424` | `thread_create` bit update and guard-path `ldset` |
+| `thread_size` / zone element | `0x588` / `0x788` | `threads` zone init receives `0x788`; struct size inferred as zone size minus 0x200; informational fields only |
+
+The complete 59-field override table and remaining candidate notes are in
+`device_profiles/iphone13,3-24a446.json` and guarded by
+`tests/terminus-profiles/test_iphone13_3_24a446.py`. `RCIsOldKernelVALayout`
+includes the new target, so pointer canonicalization uses mask
+`0x7fffffffff` / sign `0x4000000000`; `kutils_decode_kernel_ptr` recognizes
+both H13 profile prefixes. Both `iPhone13,2` and `iPhone13,3` are now admitted
+without `TerminusSelfTest`.
+
+**Validation status:** the H13 KRW path is proven on iPhone13,2. The A14
+RemoteCall table is a static candidate: it has not been run on an iPhone13,3,
+and `task_map_access_flags=0x6c8` / `proc_sigmask=0x548` remain lower-confidence
+fields (`task_map_access_flags` is diagnostic-only). The first on-device run
+should start with the offset probe/kernel R/W and a rebootable RemoteCall
+self-test, not tweaks; attach the device log/panic if the probe fails.
 
 ## What is not yet ported
 

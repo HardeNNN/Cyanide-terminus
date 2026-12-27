@@ -4,6 +4,7 @@ import pathlib, re, subprocess, sys, tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 KEX = HERE.parent.parent / "Cyanide" / "kexploit"
 A13 = dict(t_tro=0x408, ctid=0x4d8, ast=0x424, threads=0x3f8, code=0x3b0, guard=0x5ec, cpu=0x1b0, name=0x55c, wide=0)
+A14 = dict(t_tro=0x408, ctid=0x4e0, ast=0x424, threads=0x3f8, code=0x3b0, guard=0x5f4, cpu=0x1b0, name=0x55c, wide=0)
 A17 = dict(t_tro=0x410, ctid=0x4e8, ast=0x42c, threads=0x400, code=0x3b8, guard=0x614, cpu=0x1b8, name=0x55c, wide=0)
 A18 = dict(t_tro=0x418, ctid=0x4f0, ast=0x434, threads=0x408, code=0x3c0, guard=0x614, cpu=0x1b8, name=0x55c, wide=0)
 A19 = dict(t_tro=0x420, ctid=0x4f8, ast=0x43c, threads=0x410, code=0x3c8, guard=0x614, cpu=0x1b8, name=0x56d, wide=1)
@@ -11,6 +12,8 @@ A20 = dict(t_tro=0x428, ctid=0x500, ast=0x444, threads=0x418, code=0x3d0, guard=
 LIGHTNING, COLL, NEW = "0x462504D2", "0x2876F5B5", "0x1"
 CASES = [("iPhone12,1", "24B156", "27.2.1", LIGHTNING, A13), ("iPhone12,3", "24B156", "27.2.1", LIGHTNING, A13),
          ("iPhone12,8", "24B156", "27.2.1", LIGHTNING, A13), ("iPhone12,8", "24A446", "27.0.1", LIGHTNING, A13),
+         ("iPhone13,2", "24A446", "27.0.1", "0x1B588BB3", A14),
+         ("iPhone13,3", "24A446", "27.0.1", "0x1B588BB3", A14),
          ("iPhone16,1", "24A446", "27.0.1", COLL, A17), ("iPhone16,2", "24A446", "27.0.1", COLL, A17),
          ("iPhone17,1", "24A446", "27.0.1", NEW, A18), ("iPhone17,2", "24A446", "27.0.1", NEW, A18),
          ("iPhone18,1", "24A446", "27.0.1", NEW, A19), ("iPhone18,2", "24A446", "27.0.1", NEW, A19),

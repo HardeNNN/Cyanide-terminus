@@ -43,7 +43,11 @@ Cyanide/kexploit/kutils.m. Those parts remain under GPL-3.0.
 
 H13 / iPhone 12 additions:
 - sources/krw/target_profile.m: added iphone13,2-24A446 (iPhone 12, A14/H13,
-  KRW runtime-validated on hardware; exposed through TerminusSelfTest only).
+  KRW runtime-validated on hardware) and iphone13,3-24A446 (iPhone 12 Pro,
+  byte-identical kernelcache from the combined iPhone13,2/iPhone13,3 IPSW).
+- sources/krw/offsets_24a94425.h: added the A14/H13 RemoteCall target and its
+  statically derived table (allproc, PID hash, 39-bit VA, A14 task/thread
+  offsets); duo_milestone.m and kutils.m select the 39-bit pointer path.
 - sources/krw/krw.m: H13 native-read/zero recognition and completed-load paths.
 - sources/krw/transport.m: H13 compiler-clone architecture/route, serialized
   clone loads, unload outside @synchronized(self), and deferred package
@@ -52,6 +56,9 @@ H13 / iPhone 12 additions:
   carriers from the Terminus H13 fork (hashes pinned by the profile).
 - tools/terminus/device_profiles/iphone13,2-24a446.json: H13 derivation and
   on-device KRW validation evidence.
+- tools/terminus/device_profiles/iphone13,3-24a446.json: exact iPhone13,3
+  kernelcache/ANE derivation and candidate RemoteCall offset record.
 - Cyanide TerminusSelfTest on a physical iPhone 12 (2026-12-27): KASLR,
   write64_exact, bulk_session_begin and the kernel-header self-test passed;
-  Cyanide's process-viewer/RemoteCall/tweak paths remain unported for A14.
+  the A14 RemoteCall/tweak path added here is a static candidate pending an
+  on-device iPhone13,3 run.
