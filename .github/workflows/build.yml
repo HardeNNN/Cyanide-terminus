@@ -4,6 +4,16 @@ on:
   push:
     branches: [ "iphone13,3-24a446", "main" ]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Hosted macOS runner label
+        required: false
+        default: xcode-27
+        type: choice
+        options:
+          - xcode-27
+          - macos-26-intel
+          - macos-15
 
 concurrency:
   group: unsigned-ipa-${{ github.ref }}
@@ -14,7 +24,7 @@ jobs:
     name: Build unsigned Cyanide.ipa
     # macos-latest / macos-26 arm64 share a capacity-constrained hosted pool.
     # The Xcode 27 image is the supported arm64 label and selects Xcode 27.1.
-    runs-on: xcode-27
+    runs-on: ${{ inputs.runner || 'xcode-27' }}
 
     steps:
       - name: Checkout

@@ -192,6 +192,21 @@ fields (`task_map_access_flags` is diagnostic-only). The first on-device run
 should start with the offset probe/kernel R/W and a rebootable RemoteCall
 self-test, not tweaks; attach the device log/panic if the probe fails.
 
+To reproduce the static extraction from Windows/Linux (range requests, no
+full IPSW download):
+
+```sh
+python3 tools/terminus/extract_iphone13_3_24a446.py --cache-dir build/iphone13_3
+python3 tests/terminus-profiles/test_iphone13_3_24a446.py
+```
+
+The script verifies the iPhone13,3 / D53pAP manifest identity, checks the
+member against the manifest's SHA-384 digest, decodes `krnl` + LZFSE and runs
+the vendored OffsetFinder2 with H13 flags to emit the C row and log. Supplying
+`--ref-kernelcache` additionally runs `tools/terminus/rcfinder` for a
+first-pass RemoteCall draft; the manually verified A14 corrections are the
+ones compiled in `offsets_24a94425.h` and asserted by the static test.
+
 ## What is not yet ported
 
 - Terminus persistence across app launches. Cyanide re-exploits on every
