@@ -177,7 +177,7 @@ offset, the A14 instruction was checked directly:
 | `thread_ipc_active` / `ast` | `0x423` / `0x424` | `thread_create` bit update and guard-path `ldset` |
 | `thread_size` / zone element | `0x588` / `0x788` | `threads` zone init receives `0x788`; struct size inferred as zone size minus 0x200; informational fields only |
 
-The complete 59-field override table and remaining candidate notes are in
+The complete 60-field override table and remaining candidate notes are in
 `device_profiles/iphone13,3-24a446.json` and guarded by
 `tests/terminus-profiles/test_iphone13_3_24a446.py`. `RCIsOldKernelVALayout`
 includes the new target, so pointer canonicalization uses mask
