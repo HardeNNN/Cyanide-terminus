@@ -2597,9 +2597,10 @@ static const KRWTargetProfile kProfiles[] = {
         // iPhone 12 (iPhone13,2), A14/H13, iOS 27.0.1 (24A446).
         // KRW profile validated on a physical iPhone 12 with the Terminus
         // H13 engine (KASLR, write64_exact, bulk probe, API probe pass).
-        // The A14 RemoteCall table now lives in offsets_24a94425.h and is
-        // statically derived from this same kernel; the RemoteCall/tweak path
-        // remains a hardware-validation candidate.
+        // The A14 RemoteCall table lives in offsets_24a94425.h and is
+        // statically derived from this same kernel. Its general-session
+        // RemoteCall path passed on a physical iPhone13,3 on 2026-12-27;
+        // individual SpringBoard tweaks remain separately validated.
         .identifier = "iphone13,2-24A446",
         .machine = "iPhone13,2",
         .build = "24A446",
@@ -2666,7 +2667,8 @@ static const KRWTargetProfile kProfiles[] = {
         // 76e0da7892f11a1ff7265cf217306c1211434682a2f398f6bfd7a042d7611fd4)
         // with iPhone13,2 and iPhone13,1; derived with OffsetFinder2 and
         // cross-checked against the ANE kext and task/thread disassembly.
-        // Admitted as an A14 RemoteCall candidate; see VALIDATION.md.
+        // General-session RemoteCall validated on hardware 2026-12-27:
+        // getpid=29430 PASS with exact restore, reboot_required=1.
         .identifier = "iphone13,3-24A446",
         .machine = "iPhone13,3",
         .build = "24A446",

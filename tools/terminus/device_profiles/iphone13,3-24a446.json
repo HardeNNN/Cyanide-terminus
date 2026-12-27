@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "candidate-krw-sibling-validated",
+  "status": "runtime-validated",
   "machine": "iPhone13,3",
   "board": "D53pAP",
   "soc": "Apple A14 Bionic (T8101/H13)",
@@ -116,7 +116,7 @@
     "format": "IM4P fourcc krnl (KernelManagement_host-514.2.2), LZFSE bvx2 -> decoded Mach-O fileset"
   },
   "remotecall": {
-    "status": "static-candidate",
+    "status": "runtime-validated",
     "duo_target": "KRWDuoRemoteCallTarget24A446H13Phone13_3",
     "va_layout": "legacy-39-bit",
     "va_mask": "0x7fffffffff",
@@ -200,7 +200,8 @@
       "task_map_access_flags=0x6c8 is the rcfinder majority but is untyped and only used for diagnostic logging.",
       "proc_sigmask=0x548 is a typed-majority candidate and contiguous with solid sigignore 0x54c and sigcatch 0x550.",
       "thread_size=0x588 is inferred as threads-zone element size 0x788 minus the 0x200 delta used by the validated layouts; both size fields are informational only."
-    ]
+    ],
+    "runtime_validation": "iPhone13,3 24A446 offset probe 2026-12-27: RC DUO PASS general-session getpid=29430; restore verified. See runtime_validation."
   },
   "sibling_runtime_validation": {
     "machine": "iPhone13,2",
@@ -210,12 +211,67 @@
     "result": "KASLR PASS, write64_exact PASS, bulk_session_begin PASS, KBULK PROBE PASS, KRW_API PROBE PASS, capabilities 0xbff",
     "scope": "H13 kernel read/write only; RemoteCall/demo not tested on A14"
   },
-  "runtime_validated": false,
+  "runtime_validated": true,
   "templates_validated": true,
   "notes": [
     "Exact iPhone13,3 identity comes from the combined iPhone13,2,iPhone13,3 27.0.1 24A446 IPSW BuildManifest: product type iPhone13,3 (D53pAP) points at kernelcache.release.iphone13 and the member's SHA-384 equals the manifest KernelCache digest.",
     "Raw decoded fileset SHA-256 is 76e0da7892f11a1ff7265cf217306c1211434682a2f398f6bfd7a042d7611fd4 for both iPhone13,2 and iPhone13,3; this is the same file used by Cyanide PR18's runtime-validated H13 KRW work.",
     "OffsetFinder2 on the exact raw kernelcache derived static addresses, plane geometry and h13/h13g route; native read_h13/zero_h13 carrier hashes equal PR18 and PR43.",
-    "The A14 RemoteCall table, 39-bit VA predicate, runtime proc_task derivation and iPhone13,2/13,3 admission are implemented in this branch as a static hardware-validation candidate. No physical iPhone13,3 RemoteCall run or SpringBoard tweak is claimed."
+    "On-device iPhone13,3 / 24A446 offset probe (Cyanide 2.0.1, 2026-12-27 21:56:14 UTC): terminus target supported YES; H13 kernel R/W backend ready with slide 0x34af8000 and base 0xfffffff03bb04000; RemoteCall proc_find resolved SpringBoard, getpid returned 29430 expected 29430, RC DUO PASS; fields restored exactly. This validates the statically corrected A14 table for the general-session RemoteCall path.",
+    "Effective values used on device include allproc=0xfffffff00ad34580, pid_hash_descriptor=0xfffffff00ad73288, proc_task=0x768 resolved at runtime, thread_t_tro=0x408, thread_task_threads=0x3f8, thread_control_port=0x440, thread_ast=0x424. Cleanup retained the target handler and reported reboot_required=1 (threads-ro-rotated); this run does not claim overlay/tweak application."
+  ],
+  "runtime_validation": {
+    "date": "2026-12-27",
+    "report_file": "iphone13,3-24a446-ondevice-offset-report.txt",
+    "report_timestamp": "2026-12-27 21:56:14 +0000",
+    "cyanide_version": "2.0.1 (2000001)",
+    "device": "iPhone13,3 (D53pAP)",
+    "os": "iOS 27.0.1 (24A446)",
+    "kernel": "xnu-13432.2.10~2/RELEASE_ARM64_T8101",
+    "kernel_slide": "0x34af8000",
+    "kernel_base": "0xfffffff03bb04000",
+    "terminus_target_supported": true,
+    "terminus_backend_start": {
+      "rc": 0,
+      "ready": true,
+      "capabilities": "0xbff"
+    },
+    "krw_probe_note": "Backend KRW bring-up succeeded (ready=YES) and RemoteCall executed successfully. Standalone krw_run_probe/krw_run_bulk_probe returned -5 because the backend bulk session was already open; those two standalone subprobes are not claimed as PASS.",
+    "remote_call": {
+      "target_present": true,
+      "path": "proc PID hash -> SpringBoard",
+      "proc_find_self_pid": 37778,
+      "proc_find_target_pid": 37,
+      "runtime_resolved_proc_task_offset": "0x768",
+      "runtime_resolved_thread_ro_task_offset": "0x28",
+      "target_pid": 29430,
+      "target_thread": "0xffffffddf6b030f0",
+      "target_tro": "0xffffffddf5fd96e0",
+      "getpid_got": 29430,
+      "getpid_expected": 29430,
+      "result": "RC DUO PASS function=general-session pid=29430 thread=0xffffffddf6b030f0 restore=state,fields,task-guard handler=retained replaceable_same_boot=1",
+      "restore": "fields=exact state=no-ptrauth-first-exception handler=retained verified=1 repeat_exception=0",
+      "cleanup": "target_handler_retained=1 reason=threads-ro-rotated reboot_required=1"
+    },
+    "effective_table": {
+      "allproc": "0xfffffff00ad34580",
+      "pid_hash_descriptor": "0xfffffff00ad73288",
+      "platform_task_policy": "0x0",
+      "proc_pid": "0x60",
+      "proc_task": "0x768",
+      "proc_name": "0x55c",
+      "task_itk_space": "0x310",
+      "task_threads": "0x50",
+      "thread_t_tro": "0x408",
+      "thread_task_threads": "0x3f8",
+      "thread_control_port": "0x440",
+      "thread_ast": "0x424",
+      "thread_size": "0x588"
+    },
+    "scope": "H13 KRW bring-up and A14 RemoteCall general-session getpid into SpringBoard; restore exact. SpringBoard overlay/memory tweak application not tested by this report."
+  },
+  "not_validated": [
+    "SpringBoard overlay/tweak memory application beyond the general-session getpid RemoteCall proof.",
+    "Repeated RemoteCall in the same boot; the successful run reports reboot_required=1 after threads-ro rotation."
   ]
 }

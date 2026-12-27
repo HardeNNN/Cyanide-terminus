@@ -102,7 +102,7 @@ If the ANE model admission fails, the log will stop before any kernel write.
 The candidate should remain disabled in `terminus_backend.m` until the
 on-device read/write/proof and cleanup pass.
 
-## iPhone 12 / 12 Pro (27.0.1, `24A446`) - validated H13 KRW, candidate A14 RemoteCall
+## iPhone 12 / 12 Pro (27.0.1, `24A446`) - validated H13 KRW and A14 RemoteCall
 
 The profile is `iphone13,2-24A446`. Its kernel addresses, H13 carriers
 (`read_h13_template` / `zero_h13_template`), HWX subtype 4 and kernel I/O
@@ -132,7 +132,7 @@ process-viewer, RemoteCall or tweak paths: after the diagnostic returns they
 still reported `KSAFE kernel proc not found` / `SpringBoard proc=0` at that
 time because the A14 RemoteCall table had not yet been derived.
 
-### iPhone13,3 / A14 RemoteCall static port (candidate, not yet run on iPhone13,3)
+### iPhone13,3 / A14 RemoteCall port (runtime-validated 2026-12-27)
 
 The exact `iPhone13,2,iPhone13,3_27.0.1_24A446_Restore.ipsw` was inspected via
 HTTP range requests. Its `BuildManifest.plist` has an `iPhone13,3` / `D53pAP`
@@ -185,12 +185,49 @@ includes the new target, so pointer canonicalization uses mask
 both H13 profile prefixes. Both `iPhone13,2` and `iPhone13,3` are now admitted
 without `TerminusSelfTest`.
 
-**Validation status:** the H13 KRW path is proven on iPhone13,2. The A14
-RemoteCall table is a static candidate: it has not been run on an iPhone13,3,
-and `task_map_access_flags=0x6c8` / `proc_sigmask=0x548` remain lower-confidence
-fields (`task_map_access_flags` is diagnostic-only). The first on-device run
-should start with the offset probe/kernel R/W and a rebootable RemoteCall
-self-test, not tweaks; attach the device log/panic if the probe fails.
+**On-device validation, iPhone13,3 / 24A446, 2026-12-27 21:56:14 UTC:** the
+Cyanide 2.0.1 offset probe reported `terminus target supported: YES`, profile
+`iphone13,3-24A446`, subtype 4, capabilities `0xbff`, static kernel base
+`0xfffffff00700c000`, and RemoteCall target present. H13 K/R/W bring-up
+reported `terminus_backend_start rc=0 ready=YES`, slide `0x34af8000`, kernel
+base `0xfffffff03bb04000`, capabilities `0xbff`. The standalone
+`krw_run_probe` / `krw_run_bulk_probe` lines returned `-5: bulk probe requires
+no pre-existing session` because the backend session was already open; those
+two subprobes are not claimed as PASS. The backend K/R/W session itself
+succeeded and carried the RemoteCall below.
+
+The RemoteCall probed both target processes through the static
+`pid_hash_descriptor`: self PID `37778` resolved to proc `0xffffffdfca317a00`,
+and PID `37` resolved to SpringBoard proc `0xffffffdfc3338200`. It derived
+`proc_task_offset=0x768` at runtime and identified `thread_ro_task=0x28`.
+The effective static table values used were `allproc=0xfffffff00ad34580`,
+`pid_hash=0xfffffff00ad73288`, `proc_pid=0x60`, `proc_name=0x55c`,
+`task_itk_space=0x310`, `task_threads=0x50`, `thread_t_tro=0x408`,
+`thread_task_threads=0x3f8`, `thread_control_port=0x440`, `thread_ast=0x424`,
+and `thread_size=0x588`. The informational backend `allproc` / `kernproc`
+fields printed `0x0`; the effective RemoteCall table and PID-hash path used
+the correct static values.
+
+The probe result is **PASS**:
+
+```
+RC DUO RESULT function=getpid value=29430 expected=29430
+RC DUO PASS function=general-session pid=29430 thread=0xffffffddf6b030f0 restore=state,fields,task-guard handler=retained replaceable_same_boot=1
+RC DUO RESTORE fields=exact state=no-ptrauth-first-exception handler=retained
+RC DUO RESTORE verified=1 repeat_exception=0
+RC DUO CLEANUP target_handler_retained=1 reason=threads-ro-rotated reboot_required=1 pid=29430
+```
+
+The raw report is `device_profiles/iphone13,3-24a446-ondevice-offset-report.txt`.
+This validates the statically corrected A14/H13 RemoteCall table for the
+general-session path into SpringBoard on the exact iPhone13,3 / 24A446 build,
+including 39-bit pointer canonicalization, PID-hash lookup, runtime `proc_task`
+resolution and exact field restore. Cleanup retained the target handler and
+reported `reboot_required=1` (`threads-ro-rotated`), so repeated use in the
+same boot is not claimed. SpringBoard overlay, memory-tweak application and
+other Cyanide offsets beyond this probe still need separate hardware tests;
+`task_map_access_flags=0x6c8` remains diagnostic-only and `proc_sigmask=0x548`
+retains its typed-majority confidence note.
 
 To reproduce the static extraction from Windows/Linux (range requests, no
 full IPSW download):

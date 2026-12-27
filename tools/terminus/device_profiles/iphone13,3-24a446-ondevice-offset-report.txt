@@ -1,0 +1,114 @@
+===== Cyanide Terminus offset probe =====
+generated: 2026-12-27 21:56:14 +0000
+cyanide: 2.0.1 (2000001)
+
+-- device --
+hw.machine        : iPhone13,3
+kern.osversion    : 24A446 (build)
+os                : Darwin 27.0.1
+hw.model          : D53pAP
+hw.cpusubtype     : 2
+kern.version      : Darwin Kernel Version 27.0.0: Thu Aug 13 21:55:34 PDT 2026; root:xnu-13432.2.10~2/RELEASE_ARM64_T8101
+
+-- profile status --
+terminus target supported : YES
+kernel-R/W profile        : iphone13,3-24A446
+  hwxCPUSubtype           : 4
+  profile capabilities    : 0xbff (BootKCRead | BootKCWrite | UnalignedBufferIO | ExactRelayRestore | TransientZeroWrite | ArbitraryMappedRead | ArbitraryMappedWrite | CrossQwordIO | CrossPageIO | NeighborPreserving | PersistentLifecycle)
+  staticKernelBase        : 0xfffffff00700c000
+RemoteCall target present : YES
+
+-- kernel R/W --
+bringing up kernel R/W (terminus_backend_start)...
+terminus_backend_start rc=0 ready=YES
+kernel slide      : 0x34af8000
+kernel base       : 0xfffffff03bb04000
+capabilities      : 0xbff (BootKCRead | BootKCWrite | UnalignedBufferIO | ExactRelayRestore | TransientZeroWrite | ArbitraryMappedRead | ArbitraryMappedWrite | CrossQwordIO | CrossPageIO | NeighborPreserving | PersistentLifecycle)
+allproc           : 0x0
+kernproc global   : 0x0
+krw_run_probe      : FAIL (-5: bulk probe requires no pre-existing session)
+krw_run_bulk_probe : FAIL (-5: bulk probe requires no pre-existing session)
+
+-- RemoteCall offsets --
+opening the SpringBoard session (this can take several minutes)...
+RC DUO BEGIN slide=0x0000000034af8000
+RC DUO PROC-FIND pid_hash0 wanted=37778 desc=0xff37ffdfc1ca9000 shift=55 mask=0x1ff table=0xffffffdfc1ca9000 index=0x141
+RC DUO PROC-FIND pid_hash wanted=37778 desc=0xff37ffdfc1ca9000 shift=55 mask=0x1ff table=0xffffffdfc1ca9000 index=0x141 bucket=0xffffffdfc1ca9a08
+RC DUO PROC-FIND pid_hash_chain wanted=37778 chain=0 raw=0xffffffdfca317aa0 link=0xffffffdfca317aa0
+RC DUO PROC-FIND proc_task_offset=0x768 proc=0xffffffdfca317a00 ro=0xffffffdda80312e8 task=0xffffffdfca318168
+RC DUO PROC-FIND pid_hash_hit wanted=37778 proc=0xffffffdfca317a00 link=0xffffffdfca317aa0 chain=0
+RC DUO PROC-FIND pid_hash0 wanted=37 desc=0xff37ffdfc1ca9000 shift=55 mask=0x1ff table=0xffffffdfc1ca9000 index=0x129
+RC DUO PROC-FIND pid_hash wanted=37 desc=0xff37ffdfc1ca9000 shift=55 mask=0x1ff table=0xffffffdfc1ca9000 index=0x129 bucket=0xffffffdfc1ca9948
+RC DUO PROC-FIND wanted=37 slide=0x0000000034af8000 allproc=0xfffffff03f82c580
+RC DUO PROC-FIND allproc_head=0xffffffdfc3333a00 proc=0xffffffdfc3333a00
+RC DUO PROC-FIND name=SpringBoard via=self walked=279
+RC DUO THREADS tro_field off=0x10 value=0xffffffddf5ec66b0
+RC DUO THREADS tro_field off=0x18 value=0xffffffdfc3338200
+RC DUO THREADS tro_field off=0x20 value=0xffffffdda8034378
+RC DUO THREADS tro_field off=0x28 value=0xffffffdfc3338968
+RC DUO THREADS tro_task_offset=0x28 tro=0xffffffddf5fd96e0 task=0xffffffdfc3338968
+RC DUO TARGET pid=29430 proc=0xffffffdfc3338200 task=0xffffffdfc3338968 thread=0xffffffddf6b030f0 tro=0xffffffddf5fd96e0 ctid=0xfe5a4 list=head-oldest
+RC DUO DUMMY candidate=1/1 tro=0xffffffddf5ee6240 target=0xffffffddf5fd96e0 ordering=exact-no-order
+RC DUO PAC prepared thread=0xffffffddf89b5a58 cooperative=1 self_slide=0x177e4000 target_slide=0x177e4000 target_getpid=0x000000024f6e215c
+RC DUO STATE_MODE no_ptrauth=1 already=0 machine_word=0x0000000000000003 persistent=target-lifetime
+RC DUO GUARD address=0xffffffdfc3338f58 original=0x0000009900000000 deliver=0x0000001900000000
+RC DUO INJECT fields_ready=1 info=0x0000000000000017 code=0x200001000000f503
+RC DUO IO phase=transport-quiesce state=begin label=pre-tro timeout_ms=45000
+RC DUO IO phase=transport-quiesce state=done label=pre-tro
+RC DUO ARM HELPER prepared=0xffffffddf8a05a58 dummy=0xffffffddf6afe968
+RC DUO ARM owner=dedicated-wake-thread thread=0xffffffddf68bb878 ctid=0xfe69f rpc_thread_separated=1
+RC DUO IO phase=owner-store state=begin address=0xffffffddf6afed98 owner=0xfe69f
+RC DUO IO phase=owner-store state=done mode=queued-worker
+RC DUO ARM method=queued-worker-tro script_pass=1 flags=0x1f sp=0xffffffe6aef0b8c0 slot=0xffffffe6aef0b9e8 mask=0x000000000000104e port=0x16523
+RC DUO IO phase=mutex-wake state=begin owner=dedicated-thread
+RC DUO IO phase=mutex-wake state=done result=0x0 released=1
+RC DUO ARM COMPLETE helper_result=0x0 mode=queued-worker wait_ms=0 post_wake_triggered=1
+RC DUO INJECT ast=0x1000 code=0x200001000000f503 state=issued
+RC DUO TRAP exception=12 pc=0x000000024f6dccd4 lr=0x000000024f6e0308 sp=0x000000016bb71e00 flags=0x1
+RC DUO IO phase=transport-quiesce state=begin label=state-reply-dispatch timeout_ms=45000
+RC DUO IO phase=transport-quiesce state=done label=state-reply-dispatch
+RC DUO STATE_REPLY phase=dispatch policy=mach-exception-bit-clear options=0x0000000001000042
+RC DUO DISPATCH mode=no-ptrauth pc=0x000000024f6e215c lr=0x0000000000000401 post_trap_krw=options-clear
+RC DUO RETURN exception=1 code0=0x0000000000000101 code1=0x0000000000000401 pc=0x0000000000000401 x0=0x00000000000072f6 valid=1
+RC DUO IO phase=transport-quiesce state=begin label=state-reply-general-session:scratch-malloc timeout_ms=45000
+RC DUO IO phase=transport-quiesce state=done label=state-reply-general-session:scratch-malloc
+RC DUO STATE_REPLY phase=general-session:scratch-malloc policy=mach-exception-bit-clear options=0x0000000001000042
+RC DUO CALL call=general-session:scratch-malloc mode=no-ptrauth function=0x0000000197d34c18 return=0x00000074c4856d00 exception=1 code1=0x0000000000000401 valid=1
+RC DUO GENERAL_HOLD release=1 budget_s=20 limit_s=45 error=none
+RC DUO GENERAL_READY pid=29430 gadget=0x00000002d9b028d0 arg=x0
+RC DUO IO phase=transport-quiesce state=begin label=state-reply-general-session:call-name timeout_ms=45000
+RC DUO IO phase=transport-quiesce state=done label=state-reply-general-session:call-name
+RC DUO STATE_REPLY phase=general-session:call-name policy=mach-exception-bit-clear options=0x0000000001000042
+RC DUO CALL call=general-session:call-name mode=no-ptrauth function=0x000000024f6e215c return=0x00000000000072f6 exception=1 code1=0x0000000000000401 valid=1
+Duo RemoteCall getpid : got=29430 expected=29430 -> PASS
+runtime-resolved offsets (0 = static table value was used):
+  TerminusResolvedAllproc            : 0x0
+  TerminusResolvedPidHashDescriptor  : 0x0
+  TerminusResolvedPlatformTaskPolicy : 0x0
+  TerminusResolvedProcTaskOffset     : 0x768
+  TerminusResolvedThreadTROOffset    : 0x0
+  TerminusResolvedThreadROTaskOffset : 0x28
+  TerminusResolvedTaskSharedSlide    : 0x0
+effective RemoteCall struct offsets (after runtime resolve):
+  allproc=0xfffffff00ad34580 pid_hash=0xfffffff00ad73288 policy=0x0
+  proc_pid=0x60 proc_task=0x768 proc_name=0x55c
+  task_itk_space=0x310 task_threads=0x50
+  thread_t_tro=0x408 thread_task_threads=0x3f8
+  thread_control_port=0x440 thread_ast=0x424 thread_size=0x588
+RC DUO IO phase=transport-quiesce state=begin label=state-reply-restore timeout_ms=45000
+RC DUO IO phase=transport-quiesce state=done label=state-reply-restore
+RC DUO STATE_REPLY phase=restore policy=mach-exception-bit-clear options=0x0000000001000042
+RC DUO RESTORE fields=exact state=no-ptrauth-first-exception handler=retained
+RC DUO RESTORE verified=1 repeat_exception=0
+RC DUO IO phase=transport-quiesce state=begin label=post-target-resume timeout_ms=45000
+RC DUO IO phase=transport-quiesce state=done label=post-target-resume
+RC DUO RESULT function=getpid value=29430 expected=29430
+RC DUO PASS function=general-session pid=29430 thread=0xffffffddf6b030f0 restore=state,fields,task-guard handler=retained replaceable_same_boot=1
+RC DUO CLEANUP target_handler_retained=1 reason=threads-ro-rotated reboot_required=1 pid=29430
+
+-- paste this into a Terminus issue / PR --
+device=iPhone13,3 build=24A446 subtype=4
+profile=iphone13,3-24A446 remotecall_target=yes
+slide=0x34af8000 kernel_base=0xfffffff03bb04000 allproc=0x0
+
+===== end of probe =====

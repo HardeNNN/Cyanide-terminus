@@ -19,6 +19,16 @@ else:
 check(profile.get("machine") == "iPhone13,3" and profile.get("build") == "24A446", "profile identity")
 check(profile.get("kernel_sha256") == "76e0da7892f11a1ff7265cf217306c1211434682a2f398f6bfd7a042d7611fd4", "profile raw kernel SHA-256")
 check(profile.get("firmware", {}).get("manifest_kernel_digest_matches_member_sha384") is True, "manifest SHA-384 binding recorded")
+check(profile.get("status") == "runtime-validated" and profile.get("runtime_validated") is True, "profile marked runtime-validated")
+rv = profile.get("runtime_validation", {})
+rc = rv.get("remote_call", {})
+check(rv.get("kernel_slide") == "0x34af8000" and rv.get("kernel_base") == "0xfffffff03bb04000", "on-device KASLR slide/base recorded")
+check(rv.get("terminus_backend_start", {}).get("ready") is True and rv.get("terminus_backend_start", {}).get("rc") == 0, "H13 backend bring-up recorded ready")
+check(rc.get("getpid_got") == 29430 and rc.get("getpid_expected") == 29430 and "RC DUO PASS" in rc.get("result", ""), "on-device RemoteCall getpid PASS recorded")
+check(rc.get("runtime_resolved_proc_task_offset") == "0x768" and "verified=1" in rc.get("restore", ""), "runtime proc_task and verified restore recorded")
+report = pathlib.Path(__file__).resolve().parents[2] / "tools/terminus/device_profiles/iphone13,3-24a446-ondevice-offset-report.txt"
+report_text = report.read_text() if report.is_file() else ""
+check("RC DUO PASS function=general-session" in report_text and "RC DUO RESTORE verified=1" in report_text and "terminus_backend_start rc=0 ready=YES" in report_text, "raw on-device report archived and contains PASS evidence")
 
 tp = (CYANIDE / "terminus/sources/krw/target_profile.m").read_text()
 blocks = [b for b in re.split(r'(?=\.identifier = ")', tp)[1:] if b.startswith('.identifier = "iphone13,3-24A446"')]
